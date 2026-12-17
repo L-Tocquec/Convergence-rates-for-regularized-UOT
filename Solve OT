@@ -1,0 +1,18 @@
+def OT(mu, nu, C, *, solver='CLARABEL', tol=1e-11, return_info=False):
+    """Compute discrete optimal transport."""
+    mu, nu, C = np.asarray(mu, dtype=float), np.asarray(nu, dtype=float), np.asarray(C, dtype=float)
+    if mu.ndim != 1 or nu.ndim != 1 or C.shape != (mu.size, nu.size) or min(mu.size, nu.size) == 0 or not all(np.all(np.isfinite(a)) for a in (mu, nu, C)) or np.any(mu < 0) or np.any(nu < 0):
+        raise ValueError('Expected finite data of shapes (N,), (M,), (N,M) and nonnegative weights.')
+    if not np.isfinite(tol) or tol <= 0:
+        raise ValueError('tol must be positive and finite.')
+    if not np.isclose(mu.sum(), nu.sum(), rtol=1e-12, atol=1e-12):
+        raise ValueError('Balanced OT requires equal total masses.')
+    gamma = cp.Variable(C.shape, nonneg=True)
+    constraints = [cp.sum(gamma, axis=1) == mu, cp.sum(gamma, axis=0) == nu]
+    problem = cp.Problem(cp.Minimize(cp.sum(cp.multiply(C, gamma))), constraints)
+    value = problem.solve(solver=solver, **({'tol_gap_abs': tol, 'tol_gap_rel': tol, 'tol_feas': tol} if solver == 'CLARABEL' else {}))
+    if problem.status != cp.OPTIMAL or gamma.value is None or not np.isfinite(value) or not np.all(np.isfinite(gamma.value)):
+        raise RuntimeError(f'Balanced OT solve failed: {problem.status}.')
+    plan = np.asarray(gamma.value)
+    info = {'gamma': plan, 'xi': -np.concatenate([constraint.dual_value for constraint in constraints]), 'primal_value': float(value), 'status': problem.status, 'primal_error_bound': np.nan, 'dual_error_bound': np.nan}
+    return (plan.reshape(-1), float(value), info) if return_info else (plan.reshape(-1), float(value))
