@@ -1,2 +1,9 @@
-# Convergence-rates-for-regularized-UOT
-This repository contains the algorithms used in the research paper "Convergence rates for regularized unbalanced optimal transport: the discrete case". The numerical experiments illustrate the convergence of regularized optimal transort plans as ε tends to 0 and compare the observed convergence rates with the theoretical predictions.
+# Convergence rates for regularized unbalanced optimal transport
+
+This repository contains the code used for the numerical experiments in the research paper "Convergence rates for regularized unbalanced optimal transport: the discrete case" (Nenna, Pegon, Tocquec, 2026).
+The numerical experiments illustrate the convergence of regularized optimal transport plans and dual potentials as the regularization parameter tends to zero. The observed convergence rates
+are compared with the theoretical predictions established in the paper. The primary purpose of these algorithms is to provide numerical illustrations of the theoretical results. We make no claim regarding their computational performance relative to state-of-the-art methods for solving regularized unbalanced optimal transport (UOT) problems.
+
+## AI disclosure
+
+Parts of the code were developed with the assistance of OpenAI's ChatGPT Pro, particularly the implementation of the solver for the regularized dual problem.
