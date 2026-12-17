@@ -1,0 +1,43 @@
+# Functions:
+# 1. Linear operator A
+# 2. Kullback-Leibler divergence and euclidean squared norm
+# 3. Legendre transfrom of each divergences
+
+
+###############################################################################
+
+
+def LO( N , M ):
+  """Constructs the matrix A of the discrete optimal transport problem."""
+  # The upper part of the matrix: for each i, sum of gamma_ij on j must be equal to mu_i
+  upper_block = np.kron(np.eye(N), np.ones(M))  # (N x NM)
+  # The lower part of the matrix: for each j, sum of gamma_ij on i must be equal to nu_j
+  lower_block = np.kron(np.ones(N), np.eye(M))  # (M x NM)
+  # Combine the previous block
+  final_matrix = np.vstack([upper_block, lower_block])
+  return final_matrix
+
+###############################################################################
+
+def KL_cp(xi, marginals, tau=1.0):
+    """Return tau * KL(xi | marginals)."""
+    return tau * cp.sum(cp.kl_div(xi, marginals))
+
+
+def SN_cp(xi, marginals, tau=1.0):
+    """Return tau * ||xi - marginals||_2^2."""
+    return tau * cp.sum_squares(xi - marginals)
+
+###############################################################################
+
+def LT_KL_cp(xi, marginals, tau=1.0):
+    """Return F*(-xi) for F = tau * KL(. | marginals)."""
+    return tau * cp.sum(cp.multiply(marginals, cp.exp(-xi / tau) - 1))
+
+
+def LT_SN_cp(xi, marginals, tau=1.0):
+    """Return F*(-xi) for F = tau * ||. - marginals||_2^2."""
+    return -cp.sum(cp.multiply(xi, marginals)) + cp.sum_squares(xi) / (4 * tau)
+
+###############################################################################
+
