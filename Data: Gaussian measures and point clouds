@@ -1,0 +1,81 @@
+def Gaussian_measures(N, M, balanced=True, plot=True):
+    """Generate two discrete Gaussian-like measures on [0, 1)."""
+    if not all(isinstance(n, (int, np.integer)) and n > 0 for n in (N, M)):
+        raise ValueError("N and M must be positive integers.")
+    sigma = 0.1
+    vmin = 0.08
+    x = np.arange(N) / N
+    y = np.arange(M) / M
+    def gaussian(x, center, sigma):
+        return np.exp(-(x - center)**2 / (2 * sigma**2))
+    mu = gaussian(x, 0.2, sigma)
+    nu = gaussian(y, 0.7, sigma)
+    # Add a small positive background
+    #mu += mu.max() * vmin
+    #nu += nu.max() * vmin
+    mu /= mu.sum()
+    nu /= nu.sum()
+    if not balanced:
+        nu *= 1.5
+    C = (x[:, None] - y[None, :])**2
+    if plot:
+        plt.figure(figsize=(8, 6))
+        plt.bar(x, mu, width=1/N, color="b", label=r"$\mu$")
+        plt.bar(y, nu, width=1/M, color="r", label=r"$\nu$")
+        plt.legend()
+        plt.show()
+    return mu, nu, C
+
+######################################################################################
+
+def GPCO(N, M, d=2, balanced=False, norm_cost_matrix=False, plot=True):
+    """Generate weighted point clouds with outliers in dimension d >= 2."""
+    if not all(isinstance(n, (int, np.integer)) and n > 0 for n in (N, M)):
+        raise ValueError("N and M must be positive integers.")
+    if d < 2:
+        raise ValueError("d must be at least 2.")
+    mu = np.random.uniform(0, 100, N)
+    nu = np.random.uniform(0, 100, M)
+    mu /= mu.sum()
+    nu /= nu.sum()
+    if not balanced:
+        nu *= 1.5
+    print("weight of mu:", mu.sum())
+    print("weight of nu:", nu.sum())
+    N1 = N // 4
+    N2 = N - N1
+    x1 = np.random.uniform(2, 6, (N1, d))
+    x2 = np.zeros((N2, d))
+    x2[:, 0] = np.random.uniform(-8, -3, N2)
+    x2[:, 1] = np.random.uniform(-2, 2, N2)
+    x = np.vstack((x1, x2))
+    M1 = M // 3
+    M2 = M // 2
+    M3 = M - M1 - M2
+    y1 = np.random.uniform(6, 16, (M1, d))
+    y2 = np.zeros((M2, d))
+    y2[:, 0] = np.random.uniform(-6, -3, M2)
+    y2[:, 1] = np.random.uniform(4, 10, M2)
+    y3 = np.random.uniform(30, 35, (M3, d))
+    y = np.vstack((y1, y2, y3))
+    C = 0.5 * np.sum((x[:, None, :] - y[None, :, :])**2, axis=2)
+    if norm_cost_matrix:
+        C_min, C_max = C.min(), C.max()
+        if C_max > C_min:
+            C = C / (C_max - C_min)
+    if plot:
+        if d == 2:
+            plt.figure(figsize=(8, 6))
+            plt.scatter(x[:, 0], x[:, 1], s=20, c="blue")
+            plt.scatter(y[:, 0], y[:, 1], s=20, c="red")
+            plt.grid(True)
+            plt.show()
+
+        elif d == 3:
+            fig = plt.figure(figsize=(8, 6))
+            ax = fig.add_subplot(111, projection="3d")
+            ax.scatter(x[:, 0], x[:, 1], x[:, 2], c="blue", marker="o")
+            ax.scatter(y[:, 0], y[:, 1], y[:, 2], c="red", marker="o")
+            ax.grid(True)
+            plt.show()
+    return mu, nu, C, x, y
