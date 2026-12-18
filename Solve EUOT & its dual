@@ -17,10 +17,7 @@ def Dual_EUOT(mu, nu, C, eps, tau=1., penalty="KL", xi0=None, tol=1e-11, max_ite
     # Recenter potentials
     base = x.copy()
     u, v = base[:N, None], base[N:]
-    # Compensated summation
-    pair = u + v
-    b = pair - u
-    offset = (pair - C) + ((u - (pair - b)) + (v - b))
+    offset = u + v - C
     delta = np.zeros_like(base)
     # Evaluate gradient and transport plan
     def state(delta):
