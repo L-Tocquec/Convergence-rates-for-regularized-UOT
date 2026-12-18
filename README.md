@@ -5,7 +5,7 @@ The numerical experiments illustrate the convergence of regularized optimal tran
 are compared with the theoretical predictions established in the paper. The primary purpose of these algorithms is to provide numerical illustrations of the theoretical results. We make no claim regarding their computational performance relative to state-of-the-art methods for solving regularized unbalanced optimal transport (UOT) problems.
 
 ## Python packages 
-import numpy as np //
+import numpy as np /n
 import cvxpy as cp 
 import matplotlib.pyplot as plt
 from scipy import sparse
