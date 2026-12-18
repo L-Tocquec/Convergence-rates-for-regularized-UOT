@@ -1,14 +1,13 @@
-# Convergence rates for regularized unbalanced optimal transport
+# Convergence rate of regularized unbalanced optimal transport
 
-This repository contains the code used for the numerical experiments in the research paper "Convergence rates for regularized unbalanced optimal transport: the discrete case" (Nenna, Pegon, Tocquec, 2026).
-The numerical experiments illustrate the convergence of regularized optimal transport plans and dual potentials as the regularization parameter tends to zero. The observed convergence rates
-are compared with the theoretical predictions established in the paper. The primary purpose of these algorithms is to provide numerical illustrations of the theoretical results. We make no claim regarding their computational performance relative to state-of-the-art methods for solving regularized unbalanced optimal transport (UOT) problems.
+Numerical experiments accompanying "Convergence rates for regularized unbalanced optimal transport: the discrete case", by Luca Nenna, Paul Pegon and
+Louis Tocquec (arXiv:2507.07917). 
+The experiments track the convergence of transport plans and dual potentials as the entropic regularization parameter ε tends to zero.
+They compare the observed convergence rates with the theoretical predictions. We make no claims about solver performance relative to state-of-the art methods. 
 
-## Python packages 
-import numpy as np; import cvxpy as cp; import matplotlib.pyplot as plt
+## Implementation 
+uot.py contains the data generators, solvers and plotting functions. 
 
-from scipy import sparse; from scipy.optimize import least_squares; from scipy.special import logsumexp; from tqdm.auto import tqdm
-
-## AI disclosure
-
-Parts of the code were developed with the assistance of OpenAI's ChatGPT Pro, particularly the implementation of the solver for the regularized dual problem.
+## AI disclosure 
+Parts of the code were developed with the assistance of OpenAI’s ChatGPT Pro, particularly the regularized dual solver. ChatGPT also assisted with the
+experiment script, documentation and numerical checks
